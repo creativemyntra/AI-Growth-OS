@@ -182,6 +182,8 @@ Only dispatcher files and tests.
             elif "issue" in command:
                 payload = dependency_payload
             else:
+                self.assertIn("number,mergedAt", command[command.index("--json") + 1 :])
+                self.assertNotIn("stateReason", command[command.index("--json") + 1 :])
                 payload = [{"number": 16, "mergedAt": "2027-01-01T00:00:00Z"}]
             return subprocess.CompletedProcess(command, 0, json.dumps(payload), "")
 
