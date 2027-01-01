@@ -32,6 +32,13 @@ body:
     validations:
       required: true
   - type: textarea
+    id: task_plan
+    attributes:
+      label: Ordered task plan
+      description: Break this issue into reviewable implementation steps. For a parent issue, link dependency-ordered child GitHub issues instead. Keep product/architecture decisions explicit and unresolved decisions blocked.
+    validations:
+      required: true
+  - type: textarea
     id: scope
     attributes:
       label: Allowed files and scope
@@ -39,9 +46,10 @@ body:
     validations:
       required: true
   - type: textarea
-    id: verification
+    id: test_plan
     attributes:
-      label: Verification plan
-      description: Exact checks, test layers, security/accessibility review needs.
+      label: Test and validation plan
+      description: Map each acceptance criterion to evidence. List test/check layers, exact commands, required test data and environment, and scoped QA/security/accessibility/AI/operations validation.
     validations:
       required: true
+
