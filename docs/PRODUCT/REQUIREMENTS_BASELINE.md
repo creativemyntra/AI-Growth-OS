@@ -1,6 +1,6 @@
 # Requirements Baseline v0.2 — proposed for approval
 
-Trace approved product decisions to `PRODUCT_DECISIONS.md` and the first case study to `SCENARIOS/AI_SUPPORT_COPILOT.md`. This baseline is a planning proposal; requirement details and the initial account model still need Product Owner review.
+Trace approved product decisions to `PRODUCT_DECISIONS.md` and the first case study to `SCENARIOS/AI_SUPPORT_COPILOT.md`. This baseline is a planning proposal; implementation acceptance details remain subject to Product Owner review.
 
 | ID | Requirement | Acceptance evidence |
 |---|---|---|
@@ -16,7 +16,7 @@ Trace approved product decisions to `PRODUCT_DECISIONS.md` and the first case st
 | FR-010 | Generate weekly review from history | Review summaries derive only from persisted sessions, artifacts, and assessments; learner can correct an error or dismiss a suggestion. |
 | FR-011 | Provide an evidence-backed dashboard | Goal, stage, next action, blockers, and progress match persisted records; dashboard does not infer progress from chat or fabricate scores. |
 | FR-012 | Preserve learning history and editable memory | Structured events persist separately from optional chat transcripts; visible memory includes provenance/last-confirmed date and can be corrected/deleted. |
-| FR-013 | Enforce identity and data isolation | Every private API operation enforces the approved account model and server-side ownership; authorization tests cover the approved model. If multi-account, prove cross-account read/write denial; if single-owner, prove anonymous and unowned requests cannot access private records. Account model must be approved before identity/API work is `agent-ready`. |
+| FR-013 | Enforce identity and data isolation | Every private API operation requires a separately authenticated learner and enforces server-side ownership. Authorization tests prove cross-account read/write denial, anonymous denial, and protection against changing owner identifiers in requests. Organization/team tenancy is out of scope. |
 | FR-014 | Provide durable product APIs | Domain APIs use versioned request/response contracts, input validation, idempotent retried writes, and useful error states; browser code cannot bypass authorization. |
 | FR-015 | Bound model-provider behavior and cost | Model calls use a server-side adapter; provider/model, usage, latency, and error are accounted for without logging secrets or sensitive prompt payloads; rate/cost limits and provider failure behavior are enforced. |
 | FR-016 | Support export and deletion | Learner can request an export and deletion; the system explains scope and completion; deletion behavior includes derived memory and retention exceptions approved by policy. |
@@ -49,9 +49,8 @@ Use separate state machines; completing activity never implies mastery.
 
 ## Open decisions blocking implementation
 
-1. First-release account model: one private learner workspace or multiple separately authenticated learners.
-2. Cloud/database, authentication provider, billing, and durable backup plan.
-3. Transcript retention and the exact visible-memory lifecycle.
-4. Curated case materials, scenario branches, assessment rubric, and numeric launch thresholds.
-5. Whether authenticated MCP is part of the first production release or a later release.
+1. Cloud/database, authentication provider, billing, and durable backup plan.
+2. Transcript retention and the exact visible-memory lifecycle.
+3. Curated case materials, scenario branches, assessment rubric, and numeric launch thresholds.
+4. Whether authenticated MCP is part of the first production release or a later release.
 
