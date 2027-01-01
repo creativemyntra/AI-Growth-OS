@@ -15,6 +15,12 @@ For one Ready, unblocked issue at a time:
 7. Open a draft PR with traceability, evidence, risks, and limitations. Wait for human approval to merge. Never merge or deploy autonomously.
 8. After a merge, verify the merge commit, close the issue, and select the next issue whose dependencies are complete. If none exists, report that the queue is empty.
 
+## Pull request handoff
+
+- Whenever a PR is created or updated, include its direct GitHub URL in the user-facing status.
+- Open that URL in the ChatGPT in-app browser so the human can review the actual PR.
+- Keep the PR draft until implementation checks and independent reviews are complete. The browser handoff is for review; it does not authorize merging.
+
 ## Parallel work
 
 Parallelize only independent tasks with disjoint owned files and settled interfaces. Use separate worktrees. For a single task, implementation, QA, and Security are sequential gates; QA/Security may work in parallel only after the implementation candidate is frozen. The orchestrator resolves conflicts; agents do not silently overwrite another task's work.

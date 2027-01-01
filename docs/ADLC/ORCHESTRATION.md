@@ -55,6 +55,7 @@ Implement a local dispatcher that:
 4. Pushes a task branch and opens a draft PR; it does not merge.
 5. Watches for merge/close and then re-evaluates dependent issues.
 6. Provides `--dry-run`, bounded retries, an explicit stop command, and a local status view.
+7. Reports every created or updated PR with its direct link and opens that PR in the ChatGPT in-app browser for human review; opening the PR never merges it.
 
 Acceptance criteria: duplicate dispatch is prevented; workspaces cannot escape the configured root; a stopped/restarted runner reconciles state from GitHub; child agents cannot read tracker credentials; failures become visible `Blocked`/`Rework` state; no PR is merged automatically; and a Codespace port-forwarded web preview remains available independently of dispatcher state.
 
