@@ -34,3 +34,10 @@ This log records Product Owner-approved product choices. Material technical arch
 - **Implications:** Measure workflow speed alongside answer quality and review behavior. Set numeric targets only after obtaining a baseline and agreeing risk tolerance.
 - **Source:** Product Owner confirmation in the product discovery conversation.
 
+## PD-005: First-release account and workspace model
+
+- **Status:** Approved
+- **Decision:** The first real release supports multiple separately authenticated learners, each with a private workspace. A learner cannot read or change another learner's records. Organization/team tenancy is not included by this decision.
+- **Rationale:** The product is intended for PMs and programme managers as learners, so the first release needs to support distinct people and protect each person's learning history and work.
+- **Implications:** Authentication, session lifecycle, tenant ownership, server-side authorization, and cross-account isolation must be designed before implementation. All private records and API operations are scoped to an authenticated learner. Codespaces may use synthetic development identities only; it is not production authentication.
+- **Source:** Product Owner confirmation in the product planning conversation.
