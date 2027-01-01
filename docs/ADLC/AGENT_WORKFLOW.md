@@ -32,6 +32,13 @@ If any item is missing, the orchestrator records a bounded assumption or returns
 
 Implementation agents cannot approve their own work. QA and Security may share findings but should review independently of the implementation author.
 
+## User questions
+
+- Ask one question per turn, never a list of unrelated questions.
+- Explain the specific decision needed, why it blocks dependent work, and the recommended default.
+- Wait for the answer before proceeding with dependent work; continue independent tasks where possible.
+- Resolve routine engineering choices from approved defaults and record them. Do not ask the user to repeat known context or perform routine handoffs.
+
 ## Tool and data boundaries
 
 - Give agents only the repository and tools needed for the task.

@@ -29,6 +29,14 @@ Parallelize only independent tasks with disjoint owned files and settled interfa
 
 Move the task to Blocked with a precise reason when it needs an undecided product/architecture choice, unavailable credential/runtime, unsafe permission, or unresolved external dependency. Do not ask the user to operate routine task handoffs. Ask only for a product/architecture decision or the required human PR/release approval.
 
+## User questions
+
+- Ask at most one question in a turn. Never batch unrelated or dependent decisions into a questionnaire.
+- Make the question specific and answerable. State why the decision blocks work, give the recommended default and its consequence, and offer a small set of concrete answers when useful.
+- Wait for the user's answer before doing work that depends on it. Continue independent work while waiting when possible.
+- If a documented, reversible engineering default already resolves the choice, use it and record the assumption instead of asking.
+- Do not ask the user to repeat information already provided or to perform routine orchestration steps.
+
 ## Security boundaries
 
 - Never expose GitHub credentials, model credentials, or other secrets to the coding-agent subprocess.
