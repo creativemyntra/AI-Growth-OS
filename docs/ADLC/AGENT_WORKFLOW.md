@@ -20,6 +20,7 @@ If any item is missing, the orchestrator records a bounded assumption or returns
 - Keep changes focused; link each commit to the task and requirement IDs.
 - Do not push directly to the protected/default branch. Use a pull request and human review.
 - Do not merge while required checks are failing or absent for the task's risk level.
+- Dispatch only issues labeled `agent-ready`, with a complete task packet and completed dependencies. New issues remain `agent-draft` until a human marks them ready.
 
 ## Roles and gates
 

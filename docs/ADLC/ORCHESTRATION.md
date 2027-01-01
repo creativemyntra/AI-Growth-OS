@@ -6,7 +6,7 @@ Use GitHub Issues as durable task state and run coding agents locally or inside 
 
 ## Current implementation boundary
 
-The repository currently contains workflow policy and a validation command, but no task dispatcher. Codex CLI is installed on the current workstation. GitHub CLI is installed, but its current login is invalid. Until GitHub authentication is restored and a dispatcher is installed, task selection and agent launches are manual.
+The repository contains workflow policy, a task issue form, and foundation validation, but no task dispatcher. Codex CLI and GitHub CLI are installed on the current workstation; GitHub CLI authentication has been verified with a read-only API call. Until the dispatcher is implemented and run in the local/Codespaces environment, task selection and agent launches remain manual.
 
 ## Task states
 
@@ -22,7 +22,7 @@ The repository currently contains workflow policy and a validation command, but 
 | Done | Orchestrator | Merge verified and dependent issues re-evaluated |
 | Blocked | Orchestrator | Missing decision, credentials, failing external dependency, or unavailable runner is recorded |
 
-Only unblocked `Ready` issues may be dispatched. After merge, the orchestrator marks the issue done and makes newly unblocked dependent issues eligible. Failed checks return to rework, not done. Product/architecture decisions and merge/release remain human gates.
+Only complete, unblocked issues explicitly labeled `agent-ready` may be dispatched. New task forms use `agent-draft`; the human changes the label to `agent-ready` after reviewing the packet. After merge, the orchestrator marks the issue done and makes newly unblocked dependent issues eligible, but does not add `agent-ready` without the human's task authorization. Failed checks return to rework, not done. Product/architecture decisions and merge/release remain human gates.
 
 When a human decision is required, ask exactly one specific question in the turn, include the recommended default and consequence, and wait before taking dependent action. Do not batch multiple workflow or product decisions.
 

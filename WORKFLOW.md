@@ -2,6 +2,13 @@
 
 This file is the repository-owned execution contract for local/Codespaces coding agents. The authoritative task state is in GitHub Issues. Do not infer a task from chat history when an issue or explicit user request conflicts.
 
+## Dispatch eligibility
+
+- New task issues start with `agent-draft` and are never dispatched automatically.
+- A task is eligible only when a human adds `agent-ready`, the task packet is complete, and every listed dependency is merged/closed.
+- The dispatcher must re-check eligibility immediately before claiming work. Removing `agent-ready` stops future attempts; an in-flight task is brought to a safe checkpoint and reported.
+- Missing acceptance criteria, unresolved product/architecture decisions, or missing verification commands block dispatch even if the label is present.
+
 ## Execution loop
 
 For one Ready, unblocked issue at a time:
