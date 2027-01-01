@@ -43,6 +43,7 @@ Move the task to Blocked with a precise reason when it needs an undecided produc
 - Make the question specific and answerable. State why the decision blocks work, give the recommended default and its consequence, and offer a small set of concrete answers when useful.
 - Wait for the user's answer before doing work that depends on it. Continue independent work while waiting when possible.
 - If a documented, reversible engineering default already resolves the choice, use it and record the assumption instead of asking.
+- For unclear product intent, use an approved product default when it fits. If none applies, mark the issue Blocked and ask one specific question. Never invent product behavior to avoid a pause.
 - Do not ask the user to repeat information already provided or to perform routine orchestration steps.
 
 ## Security boundaries

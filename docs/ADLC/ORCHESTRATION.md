@@ -33,6 +33,7 @@ When a human decision is required, ask exactly one specific question in the turn
 - **Review gates:** independent QA review is required for every task. Independent Security review is required for auth, user data, AI/MCP, uploads, or secrets.
 - **Concurrency:** one implementation task at a time initially. Independent QA/Security reviews may run in parallel after the candidate is frozen. Revisit after three merged slices.
 - **Interaction:** ask at most one focused question per turn, give the recommended default and consequence, and wait before dependent work.
+- **Unclear intent:** use an approved product default when it fits; otherwise block and ask one specific question. Agents must not invent product behavior.
 
 ## Agent run sequence
 
