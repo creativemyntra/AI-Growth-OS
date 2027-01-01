@@ -1,6 +1,6 @@
 # AI Growth OS — Product Brief
 
-**Status:** Planning proposal. Product decisions PD-001–PD-005 are approved; cloud platform, identity provider, cost limits, detailed curriculum, and release acceptance remain open.
+**Status:** Planning proposal. Product decisions PD-001–PD-006 are approved; cloud platform, identity provider, cost limits, detailed curriculum, and release acceptance remain open.
 
 ## Product purpose
 
@@ -22,7 +22,7 @@ The case-study goal is faster reply drafting while maintaining answer correctnes
 
 ## Product capabilities
 
-- Multiple separately authenticated learner accounts with private workspaces, goals, learning tracks, lessons, sessions, artifacts, assessments, and learning history (PD-005). Organization/team tenancy is not included.
+- Self-service learner registration with email verification and proportionate abuse controls, plus separately authenticated private workspaces, goals, learning tracks, lessons, sessions, artifacts, assessments, and learning history (PD-005, PD-006). Organization/team tenancy is not included.
 - A real API and database behind the web experience; dashboard and product records are backed by persisted state.
 - Versioned curriculum and source-aware materials.
 - Versioned learning skills and bounded product agents for coaching, risk review, evaluation, and launch planning. They identify evidence and uncertainty; they do not silently change goals or claim verified capability.
