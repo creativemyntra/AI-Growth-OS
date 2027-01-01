@@ -31,7 +31,7 @@ For one Ready, unblocked issue at a time:
 
 ## Parallel work
 
-Parallelize only independent tasks with disjoint owned files and settled interfaces. Use separate worktrees. For a single task, implementation and checks come first; then independent QA always runs, and Security runs when in scope. QA/Security may review in parallel only after the implementation candidate is frozen. The orchestrator resolves conflicts; agents do not silently overwrite another task's work.
+Run at most one implementation task at a time initially. Use a separate worktree for that task. After its candidate is frozen, independent QA and in-scope Security reviews may run in parallel, read-only. Do not start another implementation task until the current task is merged or blocked. Revisit the limit after the first three merged slices have stable checks and no workspace conflicts.
 
 ## Stop conditions
 
@@ -43,6 +43,7 @@ Move the task to Blocked with a precise reason when it needs an undecided produc
 - Make the question specific and answerable. State why the decision blocks work, give the recommended default and its consequence, and offer a small set of concrete answers when useful.
 - Wait for the user's answer before doing work that depends on it. Continue independent work while waiting when possible.
 - If a documented, reversible engineering default already resolves the choice, use it and record the assumption instead of asking.
+- For unclear product intent, use an approved product default when it fits. If none applies, mark the issue Blocked and ask one specific question. Never invent product behavior to avoid a pause.
 - Do not ask the user to repeat information already provided or to perform routine orchestration steps.
 
 ## Security boundaries
