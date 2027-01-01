@@ -41,3 +41,12 @@ This log records Product Owner-approved product choices. Material technical arch
 - **Rationale:** The product is intended for PMs and programme managers as learners, so the first release needs to support distinct people and protect each person's learning history and work.
 - **Implications:** Authentication, session lifecycle, tenant ownership, server-side authorization, and cross-account isolation must be designed before implementation. All private records and API operations are scoped to an authenticated learner. Codespaces may use synthetic development identities only; it is not production authentication.
 - **Source:** Product Owner confirmation in the product planning conversation.
+
+## PD-006: Learner account access
+
+- **Status:** Approved
+- **Decision:** Learners may create their own first-release account and private workspace without an invitation. Require email verification before access to private learning records and protect registration with proportionate abuse controls. Organization/team workspaces are not included.
+- **Rationale:** The product is self-directed and should let an individual learner begin without a manual invitation step.
+- **Implications:** Registration, verification, recovery, session revocation, rate limiting/abuse controls, and privacy-safe account lifecycle behavior are part of the identity slice. Authentication provider and sign-in method remain open technical decisions.
+- **Source:** Product Owner confirmation in the product planning conversation.
+
