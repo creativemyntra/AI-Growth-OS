@@ -24,6 +24,7 @@ class Issue:
     labels: frozenset[str]
     dependencies: tuple[int, ...] = ()
     state_reason: str | None = None
+    has_merged_pr: bool = False
 
     @classmethod
     def from_github_payload(cls, payload: dict[str, object]) -> Issue:
@@ -60,6 +61,7 @@ class Issue:
             labels=frozenset(labels),
             dependencies=parse_dependencies(body),
             state_reason=state_reason.lower() if state_reason else None,
+            has_merged_pr=bool(payload.get("has_merged_pr", False)),
         )
 
 
@@ -134,6 +136,18 @@ class GitHubCliIssueSource:
             dependency = Issue.from_github_payload(payload)
             if dependency.number != number:
                 raise RuntimeError(f"GitHub CLI returned the wrong issue for dependency #{number}")
+            merged_prs = self._run_gh(
+                ["pr", "list", "--state", "merged", "--search", f"closes:#{number}", "--limit", "100"]
+            )
+            try:
+                pr_payloads = json.loads(merged_prs)
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(f"GitHub CLI returned invalid merged PR JSON for dependency #{number}") from exc
+            if not isinstance(pr_payloads, list):
+                raise RuntimeError(f"GitHub CLI merged PR response for dependency #{number} must be a JSON array")
+            dependency = Issue(
+                **{**dependency.__dict__, "has_merged_pr": bool(pr_payloads)}
+            )
             by_number[number] = dependency
 
         return sorted(by_number.values(), key=lambda issue: issue.number)
