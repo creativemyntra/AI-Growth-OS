@@ -21,6 +21,9 @@ This is a real product, not a disposable proof of concept. It requires durable l
 ## Product capabilities to shape into releases
 Dashboard, goals, learning tracks and curriculum, source-aware lesson/material library, realistic AI product-development scenarios, practice and assessment, project milestones, learning history and memory, weekly review, AI coach, and governed skills/agent workflows. Each release slice must complete a real user outcome and meet its acceptance, privacy, security, reliability, and operational requirements.
 
+## First learning journey
+Guide a PM through taking an AI feature from opportunity selection through risk and guardrails, evaluation, launch, and post-launch monitoring. Learning activities should use realistic work artifacts and observable evidence of capability.
+
 ## Out of scope initially
 Public marketplace, social feed, payments, certificates, autonomous goal changes, autonomous deployment and native mobile apps.
 
