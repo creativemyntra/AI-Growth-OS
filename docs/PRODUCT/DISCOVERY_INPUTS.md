@@ -4,7 +4,7 @@ This document records Product Owner input that has not yet been converted into a
 
 ## Product Owner's current direction
 
-The intended product is a real self-directed AI learning product for Product Managers, programme managers, people transitioning into AI, AI leaders, and AI transformation practitioners. Its learning and practice should address real problems in AI-based product development. The product needs a real persistent database, API, dashboard, skills, and agents. The first user segment, initial journey, and release sequence still need to be chosen.
+The intended product is a real self-directed AI learning product for Product Managers, programme managers, people transitioning into AI, AI leaders, and AI transformation practitioners. Its learning and practice should address real problems in AI-based product development. The product needs a real persistent database, API, dashboard, skills, and agents. The Product Owner approved PMs and programme managers building AI products as the first-release audience. The initial learning journey and release sequence are still open.
 
 ## Candidate learning domains and capabilities
 
