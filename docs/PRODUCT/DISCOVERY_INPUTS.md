@@ -14,6 +14,8 @@ Guide a PM through taking an AI feature from opportunity selection through risk 
 
 Use a customer-support copilot that drafts suggested replies from approved help content. A support agent reviews each draft and may edit, accept, or reject it before sending. The learner decides how to ground answers and which safeguards and evaluation methods are appropriate. The product's model and retrieval architecture are not predetermined by this scenario choice.
 
+The approved case-study outcome is faster reply drafting while maintaining answer correctness and agent review. Numeric targets require baseline evidence and an explicit risk decision.
+
 ## Candidate learning domains and capabilities
 
 1. AI security.

@@ -26,3 +26,11 @@ This log records Product Owner-approved product choices. Material technical arch
 - **Implications:** Learners must reason about source grounding, risk and guardrails, evaluation, launch, and monitoring. The case does not prescribe the product's model or retrieval architecture. Scenario facts and assessment criteria still need detailed design.
 - **Source:** Product Owner confirmation in the product discovery conversation.
 
+## PD-004: Case-study outcome balance
+
+- **Status:** Approved
+- **Decision:** The case-study product should help agents draft replies faster while maintaining answer correctness and human agent review.
+- **Rationale:** The Product Owner approved this balance as the outcome for the first case.
+- **Implications:** Measure workflow speed alongside answer quality and review behavior. Set numeric targets only after obtaining a baseline and agreeing risk tolerance.
+- **Source:** Product Owner confirmation in the product discovery conversation.
+

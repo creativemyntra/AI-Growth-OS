@@ -26,6 +26,8 @@ Guide a PM through taking an AI feature from opportunity selection through risk 
 
 The first case study is a customer-support copilot that drafts suggested replies from approved help content. A support agent reviews each draft and decides whether to edit, accept, or reject it before it is sent. The learner must decide how to ground answers in approved content and what safeguards are required; the scenario does not prescribe a specific model or retrieval architecture.
 
+The intended case-study outcome is to help agents draft replies faster while maintaining answer correctness and agent review. Numeric targets must be set from a measured baseline and explicit risk tolerance.
+
 ## Out of scope initially
 Public marketplace, social feed, payments, certificates, autonomous goal changes, autonomous deployment and native mobile apps.
 

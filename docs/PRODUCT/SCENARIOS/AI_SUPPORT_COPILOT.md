@@ -6,7 +6,7 @@ Approved as the first learning case study. This is a learning simulation, not a 
 
 ## Scenario
 
-You are the Product Manager for a software product with a customer-support team. Support agents answer recurring product questions using approved help-center content. A stakeholder proposes an AI copilot that drafts a suggested reply from that content. The agent remains responsible for checking, editing, accepting, or rejecting each draft before sending it.
+You are a Product Manager or programme manager leading a cross-functional effort for a software product with a customer-support team. Support agents answer recurring product questions using approved help-center content. A stakeholder proposes an AI copilot that drafts a suggested reply from that content. The agent remains responsible for checking, editing, accepting, or rejecting each draft before sending it. PM learners lead product choices; programme-manager learners coordinate dependencies, governance cadence, readiness, owners, and escalations across the same lifecycle.
 
 The product problem is not yet proven. As the PM, establish whether this is the right problem and whether an AI feature is appropriate. Then take the proposal through risk, evaluation, launch, and post-launch monitoring.
 
@@ -14,7 +14,11 @@ The product problem is not yet proven. As the PM, establish whether this is the 
 
 Produce an evidence-based product decision and a reviewable plan for a safe, useful AI support-drafting capability. The learner must show what evidence is missing, who should supply it, which risks require controls, how quality will be evaluated, and what the team will do when results are unacceptable.
 
+The Product Owner-approved outcome is to help agents draft replies faster while maintaining answer correctness and agent review. No numeric target is currently approved. The learner must propose how to establish the baseline and justify a threshold from product evidence and risk tolerance.
+
 ## Practice sequence and work artifacts
+
+Every stage follows a self-learning loop: concept and context, a worked example, learner attempt, formative feedback, revision when requested (or acknowledgment when no change is needed), and reflection/transfer. Until a rubric is approved, do not score, pass, or claim mastery.
 
 ### 1. Frame the opportunity
 
@@ -24,6 +28,8 @@ Produce an evidence-based product decision and a reviewable plan for a safe, use
 - Compare an AI copilot with process, content, search, or conventional automation improvements.
 
 **Artifact:** opportunity brief with user, problem evidence, alternatives, assumptions, and proposed outcome measures.
+
+Programme-manager evidence: dependency map across product, engineering, support, security/privacy, and content owners; decision cadence and escalation owner.
 
 ### 2. Map data and product boundaries
 
@@ -60,6 +66,19 @@ Produce an evidence-based product decision and a reviewable plan for a safe, use
 - Specify who investigates an incident, how the feature is paused or rolled back, and how affected content or users are handled.
 
 **Artifact:** rollout, monitoring, incident-response, and rollback plan.
+
+Programme-manager evidence: cross-team readiness checklist, dependency status, decision forum/cadence, accountable operational owners, and escalation path.
+
+### 6. Review post-launch evidence and decide
+
+- Review an authored, explicitly fictional telemetry and incident packet; distinguish the supplied evidence from assumptions.
+- Decide whether to continue, mitigate, pause, or roll back the feature, and explain what evidence supports the decision.
+- Identify follow-up owners, customer/support communication, and the next evaluation or monitoring step.
+- No numeric telemetry, customer outcome, or threshold is valid until the curriculum team authors and labels it as fictional scenario evidence.
+
+**Artifact:** post-launch decision record with evidence references, action, owners, and follow-up criteria.
+
+Programme-manager evidence: cross-team impact, governance escalation, operational handoff, and accountable action tracking.
 
 ## Assessment dimensions
 
