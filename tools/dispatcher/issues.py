@@ -90,8 +90,8 @@ class GitHubCliIssueSource:
         self.timeout_seconds = timeout_seconds
         self._run = run
 
-    def _run_gh(self, args: list[str]) -> str:
-        command = ["gh", *args, "--repo", self.repository, "--json", "number,title,state,stateReason,body,labels"]
+    def _run_gh(self, args: list[str], *, json_fields: str = "number,title,state,stateReason,body,labels") -> str:
+        command = ["gh", *args, "--repo", self.repository, "--json", json_fields]
         try:
             result = self._run(
                 command,
@@ -137,7 +137,8 @@ class GitHubCliIssueSource:
             if dependency.number != number:
                 raise RuntimeError(f"GitHub CLI returned the wrong issue for dependency #{number}")
             merged_prs = self._run_gh(
-                ["pr", "list", "--state", "merged", "--search", f"closes:#{number}", "--limit", "100"]
+                ["pr", "list", "--state", "merged", "--search", f"closes:#{number}", "--limit", "100"],
+                json_fields="number,mergedAt",
             )
             try:
                 pr_payloads = json.loads(merged_prs)
