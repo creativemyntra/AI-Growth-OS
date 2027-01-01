@@ -8,11 +8,11 @@
 - Optional MCP server: scoped ChatGPT tools calling the same domain services, deferred until first-release scope and authentication are approved.
 - PostgreSQL: canonical records and audit history. Private object storage is only needed if an upload capability is approved; evidence can remain link/reference based until then.
 
-Core entities: User, Goal, Milestone, LearningTrack, Module, Lesson, Resource, Session, Assessment, AssessmentAttempt, Evidence, Project, Recommendation, AuditEvent.
+Core entities: User, LearnerWorkspace, Goal, Milestone, LearningTrack, Module, Lesson, Resource, Session, Assessment, AssessmentAttempt, Evidence, Project, Recommendation, AuditEvent. Every learner-owned record has an authenticated owner boundary enforced by domain services and persistence queries; client-supplied owner identifiers never authorize access. Organization/team tenancy is out of scope for the first release.
 
 States must distinguish planned/in-progress/completed; submitted/evaluated; unreviewed/verified/stale/unavailable resources. Attendance is not mastery.
 
-AI may propose and explain. Domain services validate identity, permissions, inputs and state transitions. No arbitrary SQL or unrestricted shell/network tools. Use request IDs, idempotency, bounded retries and audit events.
+AI may propose and explain. Domain services validate identity, permissions, inputs and state transitions. Private product APIs require authentication, and every learner-owned read/write is scoped to the authenticated learner, including nested artifacts and history. No arbitrary SQL or unrestricted shell/network tools. Use request IDs, idempotency, bounded retries and audit events.
 
 ## Development versus durable product data
 
