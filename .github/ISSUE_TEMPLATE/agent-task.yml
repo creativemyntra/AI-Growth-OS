@@ -1,0 +1,47 @@
+name: Agent task
+description: A bounded, traceable task for the local/Codespaces agent workflow
+title: "[Task]: "
+labels: ["agent-draft"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: User outcome
+      description: What user-visible or engineering outcome is needed?
+    validations:
+      required: true
+  - type: input
+    id: requirements
+    attributes:
+      label: Requirement and ADR IDs
+      placeholder: "FR-001; ADR-0001"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Include positive, negative, and edge cases.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and decisions
+      description: Link blocking issues and identify unresolved decisions.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Allowed files and scope
+      description: List likely files/directories and explicit exclusions.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification plan
+      description: Exact checks, test layers, security/accessibility review needs.
+    validations:
+      required: true
