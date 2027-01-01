@@ -57,8 +57,9 @@ def issue(
     body: str = VALID_BODY,
     dependencies: tuple[int, ...] = (),
     state_reason: str | None = None,
+    has_merged_pr: bool = False,
 ) -> Issue:
-    return Issue(number, f"Task {number}", body, state, frozenset(labels), dependencies, state_reason)
+    return Issue(number, f"Task {number}", body, state, frozenset(labels), dependencies, state_reason, has_merged_pr)
 
 
 class FakeSource:
@@ -132,8 +133,14 @@ Only dispatcher files and tests.
         open_dependency = issue(7, state="open", labels=("agent-draft",))
         open_result = assess_issue(candidate, {6: candidate, 7: open_dependency})
         self.assertIn("dependency #7 is still open", open_result.reasons)
-        closed_dependency = issue(7, state="closed", labels=("agent-draft",), state_reason="completed")
+        closed_dependency = issue(7, state="closed", labels=("agent-draft",), state_reason="completed", has_merged_pr=True)
         self.assertTrue(assess_issue(candidate, {6: candidate, 7: closed_dependency}).eligible)
+
+    def test_closed_completed_dependency_without_merged_pr_is_blocked(self) -> None:
+        candidate = issue(12, dependencies=(13,))
+        closed_unmerged = issue(13, state="closed", state_reason="completed")
+        result = assess_issue(candidate, {12: candidate, 13: closed_unmerged})
+        self.assertIn("dependency #13 is closed without a merged pull request", result.reasons)
 
     def test_closed_unplanned_dependency_is_blocked(self) -> None:
         candidate = issue(10, dependencies=(11,))
@@ -170,7 +177,12 @@ Only dispatcher files and tests.
         dependency_payload = {"number": 17, "title": "dep", "body": "", "state": "CLOSED", "stateReason": "COMPLETED", "labels": []}
 
         def fake_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
-            payload = ready_payload if "list" in command else dependency_payload
+            if "issue" in command and "list" in command:
+                payload = ready_payload
+            elif "issue" in command:
+                payload = dependency_payload
+            else:
+                payload = [{"number": 16, "mergedAt": "2027-01-01T00:00:00Z"}]
             return subprocess.CompletedProcess(command, 0, json.dumps(payload), "")
 
         records = GitHubCliIssueSource("owner/repo", run=fake_run).fetch_ready_issues()
@@ -237,6 +249,34 @@ class ClaimRegistryTests(unittest.TestCase):
 
             self.assertEqual(1, len(successes))
             self.assertEqual(7, len(conflicts))
+
+    def test_waiting_old_release_cannot_delete_a_new_claim(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            registry = ClaimRegistry(Path(directory) / "active-claim.json")
+            old_token = registry.claim(24)
+            release_started = threading.Event()
+            release_errors: list[Exception] = []
+
+            def stale_release() -> None:
+                release_started.set()
+                try:
+                    registry.release(24, old_token)
+                except Exception as exc:
+                    release_errors.append(exc)
+
+            with registry._transaction_lock():
+                thread = threading.Thread(target=stale_release)
+                thread.start()
+                self.assertTrue(release_started.wait(timeout=2))
+                registry._release_locked(24, old_token)
+                new_token = registry._claim_locked(25)
+
+            thread.join(timeout=2)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(1, len(release_errors))
+            self.assertIsInstance(release_errors[0], ClaimOwnershipError)
+            stored = json.loads(registry.path.read_text(encoding="utf-8"))
+            self.assertEqual({"issue_number": 25, "token": new_token}, stored)
 
 
 if __name__ == "__main__":
