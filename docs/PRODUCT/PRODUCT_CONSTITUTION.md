@@ -24,6 +24,8 @@ Dashboard, goals, learning tracks and curriculum, source-aware lesson/material l
 ## First learning journey
 Guide a PM through taking an AI feature from opportunity selection through risk and guardrails, evaluation, launch, and post-launch monitoring. Learning activities should use realistic work artifacts and observable evidence of capability.
 
+The first case study is a customer-support copilot that drafts suggested replies from approved help content. A support agent reviews each draft and decides whether to edit, accept, or reject it before it is sent. The learner must decide how to ground answers in approved content and what safeguards are required; the scenario does not prescribe a specific model or retrieval architecture.
+
 ## Out of scope initially
 Public marketplace, social feed, payments, certificates, autonomous goal changes, autonomous deployment and native mobile apps.
 

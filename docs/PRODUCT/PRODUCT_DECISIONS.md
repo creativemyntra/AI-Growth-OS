@@ -18,3 +18,11 @@ This log records Product Owner-approved product choices. Material technical arch
 - **Implications:** The course scenario should cover product decisions across the AI feature lifecycle and produce realistic work artifacts and observable evidence. Detailed scenario facts, lesson sequence, and assessment rubric remain to be designed.
 - **Source:** Product Owner confirmation in the product discovery conversation.
 
+## PD-003: First case study
+
+- **Status:** Approved
+- **Decision:** Use a customer-support copilot that drafts suggested replies from approved help content. A support agent reviews each draft and decides whether to edit, accept, or reject it before sending.
+- **Rationale:** The Product Owner approved this recommended case as a concrete way to practice real PM decisions across the AI feature lifecycle.
+- **Implications:** Learners must reason about source grounding, risk and guardrails, evaluation, launch, and monitoring. The case does not prescribe the product's model or retrieval architecture. Scenario facts and assessment criteria still need detailed design.
+- **Source:** Product Owner confirmation in the product discovery conversation.
+
