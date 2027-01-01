@@ -3,7 +3,7 @@
 Build a self-directed AI learning and capability product that helps product and programme professionals handle real problems in AI product development, leadership, and transformation through structured learning, realistic practice, demonstrated capability, and measurable outcomes.
 
 ## Intended users
-The intended audience includes Product Managers, programme managers, people transitioning into AI roles, AI leaders, and AI transformation practitioners. The primary first-release segment and launch journey remain to be selected through Product Discovery.
+The first-release audience is Product Managers and programme managers who are building AI products. People transitioning into AI roles, AI leaders, and AI transformation practitioners remain part of the broader intended audience; their first-release journeys are not yet defined.
 
 ## Product foundation
 This is a real product, not a disposable proof of concept. It requires durable learner records in a real database, an API-backed product, a useful dashboard, and maintained learning skills and agent workflows. Architecture must support secure user data, reliable history, export/deletion, and a credible production path. The app preview remains in GitHub Codespaces for now; choosing product data services or production hosting is a separate documented decision.
