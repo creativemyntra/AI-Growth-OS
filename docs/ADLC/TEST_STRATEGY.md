@@ -14,7 +14,7 @@
 
 ## Security test focus
 
-- Authentication and server-side per-user authorization for every API and MCP operation; test cross-user read/write denial.
+- Authentication and server-side per-user authorization for every API and MCP operation; test cross-user read/write denial, anonymous denial, and owner-identifier tampering denial.
 - Session/token lifecycle, logout/revocation, CSRF protections where cookie sessions are used, and security of authentication callbacks.
 - Prompt injection in curriculum/help content and learner artifacts; prove retrieved text cannot override application policies or grant tools.
 - Input/payload and upload limits, source URL validation including SSRF protections, safe rendering, encryption, and private object access controls.
