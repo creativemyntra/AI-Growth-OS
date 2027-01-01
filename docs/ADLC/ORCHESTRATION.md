@@ -31,6 +31,7 @@ When a human decision is required, ask exactly one specific question in the turn
 - **Dispatch trigger:** an issue must have the `agent-ready` label, a complete task packet, and no incomplete dependencies. New issues remain `agent-draft` until a human marks them ready.
 - **PR handoff:** agents open a draft PR after implementation, tests, and required independent reviews pass. Agents do not mark the PR ready or merge it. The human controls the ready-for-review and merge actions.
 - **Review gates:** independent QA review is required for every task. Independent Security review is required for auth, user data, AI/MCP, uploads, or secrets.
+- **Concurrency:** one implementation task at a time initially. Independent QA/Security reviews may run in parallel after the candidate is frozen. Revisit after three merged slices.
 - **Interaction:** ask at most one focused question per turn, give the recommended default and consequence, and wait before dependent work.
 
 ## Agent run sequence
@@ -51,7 +52,7 @@ When a human decision is required, ask exactly one specific question in the turn
 - Use `gh auth login` for issue/PR operations and Codex's supported login for agent execution. Do not put either credential in the repository or pass the GitHub credential into the coding-agent child process.
 - The dispatcher should perform GitHub state changes itself from allowlisted transitions. The coding agent gets a per-issue workspace and no broad tracker token.
 - Use Codex workspace-write sandboxing with automatic approval review. Never use dangerous full-access or approval-bypass flags.
-- Limit concurrency to two implementation tasks initially. QA/Security reviews are read-only and run only after implementation checks pass.
+- Limit implementation concurrency to one task initially. QA/Security reviews are read-only and may run in parallel only after implementation checks pass and the candidate is frozen.
 - Log issue ID, branch, agent run IDs, commands, exit codes, review findings, and PR URL. Do not log tokens or sensitive prompt payloads.
 
 ## First automation milestone

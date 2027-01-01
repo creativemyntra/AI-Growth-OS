@@ -31,7 +31,7 @@ For one Ready, unblocked issue at a time:
 
 ## Parallel work
 
-Parallelize only independent tasks with disjoint owned files and settled interfaces. Use separate worktrees. For a single task, implementation and checks come first; then independent QA always runs, and Security runs when in scope. QA/Security may review in parallel only after the implementation candidate is frozen. The orchestrator resolves conflicts; agents do not silently overwrite another task's work.
+Run at most one implementation task at a time initially. Use a separate worktree for that task. After its candidate is frozen, independent QA and in-scope Security reviews may run in parallel, read-only. Do not start another implementation task until the current task is merged or blocked. Revisit the limit after the first three merged slices have stable checks and no workspace conflicts.
 
 ## Stop conditions
 
