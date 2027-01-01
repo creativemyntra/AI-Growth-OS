@@ -100,6 +100,8 @@ def assess_issue(issue: Issue, by_number: dict[int, Issue]) -> Eligibility:
             reasons.append(f"dependency #{dependency_number} is still open")
         elif dependency.state_reason != "completed":
             reasons.append(f"dependency #{dependency_number} is closed without completed state")
+        elif not dependency.has_merged_pr:
+            reasons.append(f"dependency #{dependency_number} is closed without a merged pull request")
 
     return Eligibility(issue.number, not reasons, tuple(reasons))
 
