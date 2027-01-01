@@ -34,6 +34,7 @@ When a human decision is required, ask exactly one specific question in the turn
 - **Concurrency:** one implementation task at a time initially. Independent QA/Security reviews may run in parallel after the candidate is frozen. Revisit after three merged slices.
 - **Interaction:** ask at most one focused question per turn, give the recommended default and consequence, and wait before dependent work.
 - **Unclear intent:** use an approved product default when it fits; otherwise block and ask one specific question. Agents must not invent product behavior.
+- **Next task:** after a human merges a PR, verify the merge, close its issue, and automatically dispatch the next complete, unblocked issue already labeled `agent-ready`. No second start confirmation is needed. Never auto-add the label to draft issues.
 
 ## Agent run sequence
 

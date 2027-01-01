@@ -20,7 +20,7 @@ For one Ready, unblocked issue at a time:
 5. Request independent QA review for every task. Request independent Security review whenever auth, user data, AI/MCP tools, uploads, or secrets are touched. Reviewers must inspect the diff and evidence, not rely on the implementer's summary.
 6. Fix blocking findings and rerun affected tests/reviews. Do not mark an issue complete while a check is failing, missing, or unrun.
 7. Open a draft PR with traceability, evidence, risks, and limitations. Wait for human approval to merge. Never merge or deploy autonomously.
-8. After a merge, verify the merge commit, close the issue, and select the next issue whose dependencies are complete. If none exists, report that the queue is empty.
+8. After a human merge, verify the merge commit and close the issue. Automatically select the next complete, unblocked issue already labeled `agent-ready`; do not ask for a second start confirmation. If none exists, report that the queue is empty.
 
 ## Pull request handoff
 
