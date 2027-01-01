@@ -1,9 +1,12 @@
 # Product Constitution — AI Growth OS
 ## Vision
-Convert meaningful long-term goals into structured learning, deliberate practice, demonstrated capability and measurable outcomes.
+Build a self-directed AI learning and capability product that helps product and programme professionals handle real problems in AI product development, leadership, and transformation through structured learning, realistic practice, demonstrated capability, and measurable outcomes.
 
-## Initial user and product
-Personal-first learning workspace for a 10-hour weekly AI and delivery-leadership programme. Keep the domain model extensible for future multi-user support without premature enterprise complexity.
+## Intended users
+The intended audience includes Product Managers, programme managers, people transitioning into AI roles, AI leaders, and AI transformation practitioners. The primary first-release segment and launch journey remain to be selected through Product Discovery.
+
+## Product foundation
+This is a real product, not a disposable proof of concept. It requires durable learner records in a real database, an API-backed product, a useful dashboard, and maintained learning skills and agent workflows. Architecture must support secure user data, reliable history, export/deletion, and a credible production path. The app preview remains in GitHub Codespaces for now; choosing product data services or production hosting is a separate documented decision.
 
 ## Principles
 1. Outcome before activity.
@@ -15,8 +18,9 @@ Personal-first learning workspace for a 10-hour weekly AI and delivery-leadershi
 7. Premium UX remains accessible, responsive and fast.
 8. Export and deletion are supported.
 
-## First release
-Dashboard, goals, tracks, curriculum, lesson/material library, daily tracker, assessment, project milestones, weekly review, AI coach and MCP interface.
+## Product capabilities to shape into releases
+Dashboard, goals, learning tracks and curriculum, source-aware lesson/material library, realistic AI product-development scenarios, practice and assessment, project milestones, learning history and memory, weekly review, AI coach, and governed skills/agent workflows. Each release slice must complete a real user outcome and meet its acceptance, privacy, security, reliability, and operational requirements.
 
 ## Out of scope initially
 Public marketplace, social feed, payments, certificates, autonomous goal changes, autonomous deployment and native mobile apps.
+

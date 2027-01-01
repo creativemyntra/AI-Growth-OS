@@ -2,13 +2,17 @@
 
 This document records Product Owner input that has not yet been converted into approved requirements. Candidate topic wording is normalized for readability; unresolved product outcomes remain open for one-question-at-a-time discovery.
 
+## Product Owner's current direction
+
+The intended product is a real self-directed AI learning product for Product Managers, programme managers, people transitioning into AI, AI leaders, and AI transformation practitioners. Its learning and practice should address real problems in AI-based product development. The product needs a real persistent database, API, dashboard, skills, and agents. The first user segment, initial journey, and release sequence still need to be chosen.
+
 ## Candidate learning domains and capabilities
 
 1. AI security.
 2. AI governance.
 3. AI guardrails.
 4. Rules and instructions for AI systems.
-5. Practical scenarios built around real Product Manager problems in AI development.
+5. Practical scenarios built around real Product Manager problems in AI product development and transformation.
 6. AI capabilities and tools that help Product Managers.
 7. AI leadership.
 8. Transitioning into AI-related work.
