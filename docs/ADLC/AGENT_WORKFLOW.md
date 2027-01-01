@@ -27,8 +27,8 @@ If any item is missing, the orchestrator records a bounded assumption or returns
 - **Orchestrator:** breaks work into tasks, assigns ownership, checks traceability, and integrates results.
 - **Product/UX:** owns approved behavior, journeys, content, and acceptance criteria.
 - **Implementation agent:** changes only assigned files and reports actual command output.
-- **QA reviewer:** independently checks positive, negative, and edge behavior.
-- **Security reviewer:** independently checks data flows, authorization, secrets, injection, and tool scope.
+- **QA reviewer:** independently checks positive, negative, and edge behavior for every task.
+- **Security reviewer:** independently checks data flows, authorization, secrets, injection, and tool scope when auth, user data, AI/MCP, uploads, or secrets are touched.
 - **Human owner:** approves product decisions, architecture exceptions, merges, and releases.
 
 Implementation agents cannot approve their own work. QA and Security may share findings but should review independently of the implementation author.

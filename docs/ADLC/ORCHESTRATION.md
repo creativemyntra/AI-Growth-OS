@@ -30,6 +30,7 @@ When a human decision is required, ask exactly one specific question in the turn
 
 - **Dispatch trigger:** an issue must have the `agent-ready` label, a complete task packet, and no incomplete dependencies. New issues remain `agent-draft` until a human marks them ready.
 - **PR handoff:** agents open a draft PR after implementation, tests, and required independent reviews pass. Agents do not mark the PR ready or merge it. The human controls the ready-for-review and merge actions.
+- **Review gates:** independent QA review is required for every task. Independent Security review is required for auth, user data, AI/MCP, uploads, or secrets.
 - **Interaction:** ask at most one focused question per turn, give the recommended default and consequence, and wait before dependent work.
 
 ## Agent run sequence
