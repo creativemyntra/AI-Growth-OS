@@ -1,0 +1,17 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate baseline
+        run: |
+          test -f AGENTS.md
+          test -f docs/PRODUCT/PRODUCT_CONSTITUTION.md
+          test -f docs/ADLC/IMPLEMENTATION_PLAN.md
