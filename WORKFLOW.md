@@ -17,7 +17,7 @@ For one Ready, unblocked issue at a time:
 2. Confirm requirement IDs, outcome, acceptance criteria, allowed files, dependencies, and verification commands. Record a plan and file ownership before editing.
 3. Work in a dedicated branch/worktree. Keep product and architecture decisions at their documented gates.
 4. Implement the smallest complete slice. Add tests for the behavior changed. Run all applicable checks and record exact results.
-5. Request independent QA review. Request independent Security review for auth, user data, AI/MCP tools, uploads, or secrets. Reviewers must inspect the diff and evidence, not rely on the implementer's summary.
+5. Request independent QA review for every task. Request independent Security review whenever auth, user data, AI/MCP tools, uploads, or secrets are touched. Reviewers must inspect the diff and evidence, not rely on the implementer's summary.
 6. Fix blocking findings and rerun affected tests/reviews. Do not mark an issue complete while a check is failing, missing, or unrun.
 7. Open a draft PR with traceability, evidence, risks, and limitations. Wait for human approval to merge. Never merge or deploy autonomously.
 8. After a merge, verify the merge commit, close the issue, and select the next issue whose dependencies are complete. If none exists, report that the queue is empty.
@@ -31,7 +31,7 @@ For one Ready, unblocked issue at a time:
 
 ## Parallel work
 
-Parallelize only independent tasks with disjoint owned files and settled interfaces. Use separate worktrees. For a single task, implementation, QA, and Security are sequential gates; QA/Security may work in parallel only after the implementation candidate is frozen. The orchestrator resolves conflicts; agents do not silently overwrite another task's work.
+Parallelize only independent tasks with disjoint owned files and settled interfaces. Use separate worktrees. For a single task, implementation and checks come first; then independent QA always runs, and Security runs when in scope. QA/Security may review in parallel only after the implementation candidate is frozen. The orchestrator resolves conflicts; agents do not silently overwrite another task's work.
 
 ## Stop conditions
 
