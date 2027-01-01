@@ -26,7 +26,8 @@ For one Ready, unblocked issue at a time:
 
 - Whenever a PR is created or updated, include its direct GitHub URL in the user-facing status.
 - Open that URL in the ChatGPT in-app browser so the human can review the actual PR.
-- Keep the PR draft until implementation checks and independent reviews are complete. The browser handoff is for review; it does not authorize merging.
+- After implementation checks and independent reviews pass, open a draft PR and stop for the human. Do not mark it ready automatically. The human decides whether to mark it ready and merge.
+- The browser handoff is for review; it does not authorize merging.
 
 ## Parallel work
 
