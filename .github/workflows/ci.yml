@@ -10,8 +10,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate baseline
-        run: |
-          test -f AGENTS.md
-          test -f docs/PRODUCT/PRODUCT_CONSTITUTION.md
-          test -f docs/ADLC/IMPLEMENTATION_PLAN.md
+      - name: Validate governed development foundation
+        run: make verify-foundation
