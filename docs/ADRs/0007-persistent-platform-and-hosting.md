@@ -45,12 +45,12 @@ Keep PostgreSQL as the canonical domain store and the existing Next.js + FastAPI
 - Do not send private learner data to an unpaid model tier until its current data terms and retention are reviewed and approved.
 - Treat the free tier as an experiment allowance, not an availability, backup, privacy, or production guarantee.
 
-## Approval still required (tracked in EP-01 / #39)
+## Resolved direction vs pre-provisioning gates (`#39` / `EP-01`, 2027-01-02)
 
-1. Production hosting timeline, billing account owner, acceptable monthly spend, alerts, and automatic spend stops (cloud resources and billing remain unauthorized until approved).
-2. Exact identity provider, data residency, and managed backup/restore retention policy.
-3. Transcript retention and visible-memory lifecycle.
-4. Note: first-release account/tenant model is already approved in `PD-005` and `PD-006` (multi-learner self-service accounts with email verification and private workspaces; no org/team tenancy in v1).
+1. **Resolved in `PD-007` (policy direction):** Synthetic local dev identities in Codespaces; managed OIDC/email-verification provider behind a backend adapter as production candidate; India / single primary region target; **\$0 cloud spend authorized now**; daily automated PostgreSQL backups (7–30 day retention + verified restore test) required before real learner data.
+2. **Still gated before any cloud resource or billing is enabled:** exact identity vendor selection, locked cloud region, production hosting timeline, billing account owner, monthly spend cap, alerts, and automatic spend stops.
+3. **Resolved in `PD-008`:** Canonical learning history in PostgreSQL; optional raw AI chat transcripts with 30-day rolling retention + learner toggle to disable/delete; editable/deletable visible memory with provenance and last-confirmed date; live deletion immediate with backup expiration disclosed.
+4. **Resolved in `PD-005` / `PD-006`:** Multi-learner self-service accounts with email verification and private workspaces; no org/team tenancy in v1.
 5. Note on ADR numbering: `docs/ADRs/0006-*.md` is absent on disk (numbering jumps from `0005` to `0007`). Do not fabricate a retrospective ADR-0006 without an explicit Product Owner/Architecture decision.
 
 ## Sources
