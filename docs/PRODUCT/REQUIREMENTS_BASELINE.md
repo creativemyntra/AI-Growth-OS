@@ -49,7 +49,7 @@ Use separate state machines; completing activity never implies mastery.
 
 ## Open decisions blocking implementation
 
-1. Cloud/database, authentication provider, billing, and durable backup plan.
+1. **Platform direction decided (ADR-0007, 2027-01-02):** Codespaces + local PostgreSQL (synthetic data only) for dev/preview; Google Cloud Run + Cloud SQL for PostgreSQL as the durable production candidate (no cloud resources or billing authorized yet). **Still open:** exact identity provider, data residency, billing account owner, monthly spend cap/alerts, and durable backup policy.
 2. Transcript retention and the exact visible-memory lifecycle.
 3. Curated case materials, scenario branches, assessment rubric, and numeric launch thresholds.
 4. Whether authenticated MCP is part of the first production release or a later release.

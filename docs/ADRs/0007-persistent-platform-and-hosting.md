@@ -1,18 +1,21 @@
 # ADR-0007: Persistent platform and hosting path
 
-- **Status:** Proposed; Product Owner decision required before cloud resources, billing, or production deployment.
-- **Date:** 2027-01-01
+- **Status:** Direction approved (2027-01-02); **no cloud resources, billing account, or production deployment are authorized yet.**
+- **Date:** 2027-01-01 (direction updated 2027-01-02)
 - **Decision owners:** Product Owner and Architecture
 
 ## Context
 
 AI Growth OS is planned as a real self-directed learning product with private learner records, a real API, dashboard, learning artifacts/history, and governed AI skills/agents. GitHub Codespaces is the current preview environment, not the permanent home for learner data. The Product Owner asked to evaluate free Firebase/Google/AWS options.
 
-## Candidate direction
+## Approved platform direction (2027-01-02)
 
-Keep PostgreSQL as the canonical domain store and the existing Next.js + FastAPI modular-monolith proposal as the leading design. For Codespaces, use a local development PostgreSQL instance with synthetic data. For a later durable environment, evaluate Google Cloud Run plus Cloud SQL for PostgreSQL after the Product Owner approves billing, hosting, identity, and data-lifecycle expectations.
+Keep PostgreSQL as the canonical domain store and the existing Next.js + FastAPI modular-monolith proposal as the leading design.
 
-This is a proposal, not an accepted implementation decision. No cloud resource or billing account is authorized by this ADR.
+- **Development and preview environment:** GitHub Codespaces with a local PostgreSQL instance and **synthetic data only**.
+- **Durable production candidate:** Google Cloud Run plus Cloud SQL for PostgreSQL, evaluated and provisioned only after the Product Owner approves billing, hosting timeline, identity provider, spend caps, and data-lifecycle expectations.
+
+**Explicit boundary:** This approval sets the architectural direction only. **No cloud resources are created, no billing account is enabled, and no production deployment is authorized by this ADR.**
 
 ## Options considered
 
@@ -42,12 +45,13 @@ This is a proposal, not an accepted implementation decision. No cloud resource o
 - Do not send private learner data to an unpaid model tier until its current data terms and retention are reviewed and approved.
 - Treat the free tier as an experiment allowance, not an availability, backup, privacy, or production guarantee.
 
-## Approval still required
+## Approval still required (tracked in EP-01 / #39)
 
-1. First-release account/tenant model.
-2. Cloud provider and production hosting timeline.
-3. Acceptable monthly spend, billing account owner, alerts, and automatic spend stops.
-4. Identity provider, data residency, transcript retention, and managed backup policy.
+1. Production hosting timeline, billing account owner, acceptable monthly spend, alerts, and automatic spend stops (cloud resources and billing remain unauthorized until approved).
+2. Exact identity provider, data residency, and managed backup/restore retention policy.
+3. Transcript retention and visible-memory lifecycle.
+4. Note: first-release account/tenant model is already approved in `PD-005` and `PD-006` (multi-learner self-service accounts with email verification and private workspaces; no org/team tenancy in v1).
+5. Note on ADR numbering: `docs/ADRs/0006-*.md` is absent on disk (numbering jumps from `0005` to `0007`). Do not fabricate a retrospective ADR-0006 without an explicit Product Owner/Architecture decision.
 
 ## Sources
 
