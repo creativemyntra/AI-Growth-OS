@@ -47,10 +47,12 @@ Use separate state machines; completing activity never implies mastery.
 | Assessment | not_started → in_progress → formative_feedback; later, rubric_assessed when an approved rubric exists | Formal score/pass is unavailable until the rubric and threshold are approved; retain attempts and assessor/version metadata. Introducing a rubric does not silently rescore old attempts. |
 | Evidence | unreviewed → verified, stale, unavailable, or rejected | Verification requires an identified reviewer or explicit verification method and source; a link alone is not verified capability. |
 
-## Open decisions blocking implementation
+## Open decisions and release gates (updated 2027-01-02, `#39` / `EP-01`)
 
-1. **Platform direction decided (ADR-0007, 2027-01-02):** Codespaces + local PostgreSQL (synthetic data only) for dev/preview; Google Cloud Run + Cloud SQL for PostgreSQL as the durable production candidate (no cloud resources or billing authorized yet). **Still open:** exact identity provider, data residency, billing account owner, monthly spend cap/alerts, and durable backup policy.
-2. Transcript retention and the exact visible-memory lifecycle.
-3. Curated case materials, scenario branches, assessment rubric, and numeric launch thresholds.
-4. Whether authenticated MCP is part of the first production release or a later release.
+All four Phase 0 product-direction decision groups are now approved in `docs/PRODUCT/PRODUCT_DECISIONS.md`:
+
+1. **Platform, identity, residency, spend cap, and backup policy (`ADR-0007`, `PD-007`):** Codespaces + local PostgreSQL (synthetic data and synthetic dev identities only) for dev/preview; Google Cloud Run + Cloud SQL for PostgreSQL and a managed OIDC/email-verification provider behind a backend adapter as production candidates; India / single primary region confirmed before provisioning; **\$0 spend authorized now**; daily automated backups (7–30 day retention + restore test) required before real learner data. **Pre-provisioning gate:** select exact identity vendor, lock region, name billing owner, set monthly spend cap/alerts/hard stop before creating any cloud resource.
+2. **Transcript retention and visible-memory lifecycle (`PD-008`):** Canonical learning history in PostgreSQL; optional raw AI chat transcripts with 30-day rolling retention + learner toggle to disable/delete; editable/deletable visible memory with provenance and last-confirmed date; live deletion immediate with backup expiration disclosed.
+3. **Curated case materials, rubric, and numeric launch thresholds (`PD-009`):** Formative-only first release (no numeric scores, pass/fail, or mastery claims until a rubric is approved); fictional synthetic support-copilot starter pack with explicit source metadata; **pre-launch gate:** numeric launch thresholds remain TBD until baseline measurements exist.
+4. **Authenticated MCP scope (`PD-010`):** **Deferred to post-v1 (Phase 4)**; `EP-02` backend APIs must be designed so MCP tools can reuse the same auth and service layer later.
 

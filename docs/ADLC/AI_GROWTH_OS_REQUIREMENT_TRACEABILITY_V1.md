@@ -25,10 +25,12 @@ Priorities must be reviewed by the product owner after Phase 0 discovery.
 | AT-009 | AI provider is unavailable | Core tracker and library remain usable |
 | AT-010 | User asks for a researched learning resource | Source metadata and link are displayed; unverified sources are labelled |
 | AT-011 | Duplicate write is retried | Idempotency prevents duplicate session/evidence records |
-| AT-012 | ChatGPT and web update the same learner record | Both surfaces show the same persisted state |
+| AT-012 | ChatGPT and web update the same learner record (**deferred post-v1 / Phase 4 per `PD-010`**) | Both surfaces show the same persisted state once authenticated MCP (`FR-017`) is approved for a later release |
 | AT-013 | Prompt injection appears inside a retrieved document | It is treated as untrusted content, not as an instruction |
-| AT-014 | Learner requests data export/deletion | Authenticated workflow executes and records outcome |
+| AT-014 | Learner requests data export/deletion | Authenticated workflow executes and records outcome (immediate live deletion; backup expiration disclosed per `PD-008`) |
 | AT-015 | User enables reduced motion | Non-essential animation is suppressed |
+
+> **EP-01 traceability note (2027-01-02, `#39`):** Canonical requirement IDs are `FR-001`–`FR-017` in `docs/PRODUCT/REQUIREMENTS_BASELINE.md` v0.2 (do not cite colliding IDs from the superseded `AI_GROWTH_OS_PRODUCT_BASELINE_V1.md`). Key decision links: `PD-007` → `FR-013`, `FR-015`, `ADR-0007`; `PD-008` → `FR-012`, `FR-016`; `PD-009` → `FR-003`, `FR-007` (formative-only; no scores/rubric required in v1); `PD-010` → `FR-017` (deferred to Phase 4).
 
 ## 4. Quality gates
 ### Gate A — Product
