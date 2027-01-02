@@ -146,34 +146,65 @@ class WorkspaceBoundaryTests(unittest.TestCase):
             root = base / "workspaces"
             _init_temp_git_repo(repo)
             manager = WorkspaceManager(repo, root)
-            barrier = threading.Barrier(6)
-            winners: list[str] = []
-            collisions: list[str] = []
-            lock = threading.Lock()
 
-            def attempt(idx: int) -> None:
-                token = f"concurrent-token-{idx}"
-                barrier.wait()
-                try:
-                    rec = manager.create_workspace(40, token, branch_name=f"agent/issue-40-{idx}")
-                    with lock:
-                        winners.append(rec.claim_token)
-                except WorkspaceCollisionError:
-                    with lock:
-                        collisions.append(token)
+            for round_idx in range(20):
+                issue_number = 40 + round_idx
+                barrier = threading.Barrier(7)
+                winners: list[str] = []
+                collisions: list[str] = []
+                errors: list[BaseException] = []
+                lock = threading.Lock()
+                stop_reader = threading.Event()
 
-            threads = [threading.Thread(target=attempt, args=(i,)) for i in range(6)]
-            for thread in threads:
-                thread.start()
-            for thread in threads:
-                thread.join()
+                def attempt(idx: int) -> None:
+                    token = f"concurrent-token-{round_idx}-{idx}"
+                    barrier.wait()
+                    try:
+                        rec = manager.create_workspace(
+                            issue_number, token, branch_name=f"agent/issue-{issue_number}-{idx}"
+                        )
+                        with lock:
+                            winners.append(rec.claim_token)
+                    except WorkspaceCollisionError:
+                        with lock:
+                            collisions.append(token)
+                    except BaseException as exc:
+                        with lock:
+                            errors.append(exc)
 
-            self.assertEqual(1, len(winners))
-            self.assertEqual(5, len(collisions))
-            loaded = manager.load_record(40)
-            self.assertIsNotNone(loaded)
-            self.assertEqual(winners[0], loaded.claim_token)  # type: ignore[union-attr]
-            manager.cleanup_workspace(40, winners[0])
+                def reader() -> None:
+                    barrier.wait()
+                    while not stop_reader.is_set():
+                        try:
+                            rec = manager.load_record(issue_number)
+                            if rec is not None:
+                                self.assertEqual(issue_number, rec.issue_number)
+                        except BaseException as exc:
+                            with lock:
+                                errors.append(exc)
+                            return
+
+                threads = [threading.Thread(target=attempt, args=(i,)) for i in range(6)]
+                reader_thread = threading.Thread(target=reader)
+                for thread in threads:
+                    thread.start()
+                reader_thread.start()
+                for thread in threads:
+                    thread.join()
+                stop_reader.set()
+                reader_thread.join()
+
+                self.assertEqual([], errors, f"round {round_idx} unexpected errors: {errors!r}")
+                self.assertEqual(1, len(winners), f"round {round_idx} winners: {winners}")
+                self.assertEqual(5, len(collisions), f"round {round_idx} collisions: {collisions}")
+                loaded = manager.load_record(issue_number)
+                self.assertIsNotNone(loaded)
+                self.assertEqual(winners[0], loaded.claim_token)  # type: ignore[union-attr]
+                manager.cleanup_workspace(issue_number, winners[0])
+
+            meta_dir = root / METADATA_DIRNAME
+            leftover_tmp = [p.name for p in meta_dir.iterdir() if ".tmp." in p.name]
+            self.assertEqual([], leftover_tmp)
 
     def test_rejects_traversal_unc_drive_reserved_and_outside_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
