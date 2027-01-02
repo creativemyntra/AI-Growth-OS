@@ -1,6 +1,18 @@
-# Codex / Agent Operating Contract
+# Agent Operating Contract
 
 Read the product and architecture documents before changing code. Source of truth: approved requirements > ADRs/security/contracts > UX specification > sprint tasks > implementation > agent suggestions. Raise conflicts; never silently resolve them.
+
+## Multi-agent and remote GitHub compatibility
+
+All coding agents share this single contract and GitHub Issues task queue (`WORKFLOW.md`) across local workstations, GitHub Codespaces, and headless remote environments:
+
+| Agent | Auto-loaded entry file | Codespaces / remote GitHub usage | Shared invariants |
+|---|---|---|---|
+| **Antigravity** | `AGENTS.md` | Connected GitHub plugin / `gh` CLI; no browser OAuth in headless remote sessions | `agent-ready` gate, isolated branch/worktree, QA/Security review, draft PR handoff, human merge |
+| **Codex** | `AGENTS.md` + `CODEX.md` | `gh` CLI + Codespaces or local workspace; sandboxed `workspace-write` runner | Same as above |
+| **Claude Code** | `CLAUDE.md` → `AGENTS.md` | `gh` CLI + Codespaces or local workspace; non-interactive env/CLI auth | Same as above |
+
+Never maintain divergent rules in tool-specific entry files; link back here and to `WORKFLOW.md`.
 
 ## Workflow per task
 1. Inspect repository and relevant docs.

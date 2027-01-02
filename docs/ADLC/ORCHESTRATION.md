@@ -66,9 +66,9 @@ The Planner role is governed by `docs/ADLC/agents/PLANNER_AGENT.md`. For each ou
 ## Runtime and credentials
 
 - The dispatcher runs in an active local session or Codespace; if that environment stops, dispatch pauses and GitHub Issues retain the queue.
-- Use `gh auth login` for issue/PR operations and Codex's supported login for agent execution. Do not put either credential in the repository or pass the GitHub credential into the coding-agent child process.
+- Use `gh auth login` (or environment-variable/plugin/CLI auth in headless remote hosts and Codespaces—never prompt for interactive browser OAuth there) for issue/PR operations and the active coding agent's supported login (Codex, Claude Code, or Antigravity) for agent execution. Do not put any credential in the repository or pass the GitHub credential into the coding-agent child process.
 - The dispatcher should perform GitHub state changes itself from allowlisted transitions. The coding agent gets a per-issue workspace and no broad tracker token.
-- Use Codex workspace-write sandboxing with automatic approval review. Never use dangerous full-access or approval-bypass flags.
+- Use workspace-write sandboxing with bounded runtime and no approval-bypass flags. Never use dangerous full-access or approval-bypass flags.
 - Limit implementation concurrency to one task initially. QA/Security reviews are read-only and may run in parallel only after implementation checks pass and the candidate is frozen.
 - Log issue ID, branch, agent run IDs, commands, exit codes, review findings, and PR URL. Do not log tokens or sensitive prompt payloads.
 
@@ -77,12 +77,12 @@ The Planner role is governed by `docs/ADLC/agents/PLANNER_AGENT.md`. For each ou
 Implement a local dispatcher that:
 
 1. Reads only GitHub issues labeled `agent-ready` and confirms dependency issues are merged/closed.
-2. Claims one issue at a time, creates an isolated worktree, and starts Codex with the task packet and repo instructions.
+2. Claims one issue at a time, creates an isolated worktree, and starts the configured coding agent with the task packet and repo instructions.
 3. Runs QA and Security review sessions in read-only worktrees after implementation checks pass.
 4. Pushes a task branch and opens a draft PR; it does not merge.
 5. Watches for merge/close and then re-evaluates dependent issues.
 6. Provides `--dry-run`, bounded retries, an explicit stop command, and a local status view.
-7. Reports every created or updated PR with its direct link and opens that PR in the ChatGPT in-app browser for human review; opening the PR never merges it.
+7. Reports every created or updated PR with its direct link (opening it in an interactive browser only when the environment supports one); sharing or opening the PR never merges it.
 
 Acceptance criteria: duplicate dispatch is prevented; workspaces cannot escape the configured root; a stopped/restarted runner reconciles state from GitHub; child agents cannot read tracker credentials; failures become visible `Blocked`/`Rework` state; no PR is merged automatically; and a Codespace port-forwarded web preview remains available independently of dispatcher state.
 
