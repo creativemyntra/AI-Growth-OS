@@ -6,6 +6,7 @@ import os
 from datetime import datetime, timezone
 from typing import Iterable, Mapping, Sequence
 
+from .handoff import HandoffPolicyError, validate_github_pr_url
 from .process_env import (
     extract_sensitive_env_values,
     redact_text,
@@ -90,6 +91,16 @@ def format_log_event(
     }
 
 
+def _safe_pr_url(pr_url: str | None, pr_number: int | None, explicit_secrets: tuple[str, ...]) -> str | None:
+    if pr_url is None:
+        return None
+    try:
+        canonical = validate_github_pr_url(pr_url, expected_number=pr_number)
+    except HandoffPolicyError:
+        return _clean_str(pr_url, explicit_secrets, 256)
+    return canonical
+
+
 def build_local_status(
     state: DispatcherState,
     *,
@@ -101,20 +112,26 @@ def build_local_status(
     """Build a truthful, secret-redacted local status snapshot."""
     repo = validate_repository(repository)
     source_env = os.environ if parent_env is None else parent_env
-    secrets_tuple = (*redact_secrets, *extract_sensitive_env_values(source_env))
+    explicit_secrets = tuple(redact_secrets)
+    secrets_tuple = (*explicit_secrets, *extract_sensitive_env_values(source_env))
     stopped = state.stop is not None and state.stop.requested
     stop_reason = _clean_str(state.stop.reason, secrets_tuple, 512) if stopped and state.stop else None
 
     tasks: list[dict[str, object]] = []
     for issue_number in sorted(state.runs):
         entry = state.runs[issue_number]
+        safe_branch = (
+            truncate_text(sanitize_control_chars(redact_text(entry.branch, explicit_secrets)), 128)
+            if entry.branch
+            else None
+        )
         tasks.append(
             {
                 "issue_number": entry.issue_number,
                 "issue_url": f"https://github.com/{repo}/issues/{entry.issue_number}",
                 "pr_number": entry.pr_number,
-                "pr_url": _clean_str(entry.pr_url, secrets_tuple, 256) if entry.pr_url else None,
-                "branch": _clean_str(entry.branch, secrets_tuple, 128) if entry.branch else None,
+                "pr_url": _safe_pr_url(entry.pr_url, entry.pr_number, secrets_tuple),
+                "branch": safe_branch,
                 "stage": entry.stage,
                 "attempt": entry.attempt,
                 "max_retries": entry.max_retries,

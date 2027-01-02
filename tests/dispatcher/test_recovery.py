@@ -298,10 +298,17 @@ class ObservabilityAndCliTests(unittest.TestCase):
                 blockers=(f"check token={CLAIM_TOKEN}",),
                 redact_secrets=(CANARY, CLAIM_TOKEN),
             )
-            status = build_local_status(state, repository=REPO, redact_secrets=(CANARY, CLAIM_TOKEN))
+            ci_env = {
+                "GITHUB_SERVER_URL": "https://github.com",
+                "GITHUB_REPOSITORY_OWNER": "creativemyntra",
+                "GITHUB_REF_NAME": "feat/issue-21-stop-recovery-status",
+            }
+            with mock.patch.dict(os.environ, ci_env):
+                status = build_local_status(state, repository=REPO, redact_secrets=(CANARY, CLAIM_TOKEN))
             serialized = json.dumps(status)
             self.assertIn(f"https://github.com/{REPO}/issues/21", serialized)
             self.assertIn(f"https://github.com/{REPO}/pull/35", serialized)
+            self.assertIn("feat/issue-21-stop-recovery-status", serialized)
             self.assertIn("awaiting_human_merge", serialized)
             self.assertNotIn(CANARY, serialized)
             self.assertNotIn(CLAIM_TOKEN, serialized)
