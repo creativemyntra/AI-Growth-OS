@@ -31,6 +31,11 @@ Priorities must be reviewed by the product owner after Phase 0 discovery.
 | AT-015 | User enables reduced motion | Non-essential animation is suppressed |
 
 > **EP-01 traceability note (2027-01-02, `#39`):** Canonical requirement IDs are `FR-001`–`FR-017` in `docs/PRODUCT/REQUIREMENTS_BASELINE.md` v0.2 (do not cite colliding IDs from the superseded `AI_GROWTH_OS_PRODUCT_BASELINE_V1.md`). Key decision links: `PD-007` → `FR-013`, `FR-015`, `ADR-0007`; `PD-008` → `FR-012`, `FR-016`; `PD-009` → `FR-003`, `FR-007` (formative-only; no scores/rubric required in v1); `PD-010` → `FR-017` (deferred to Phase 4).
+>
+> **EP-02 contract links (2027-01-02, `#40`):**
+> - Domain schema, ownership keys, retention/deletion, migrations & synthetic seed policy (`FR-001`–`FR-016`): `docs/ARCHITECTURE/DOMAIN_MODEL_AND_MIGRATIONS.md`
+> - Versioned `/api/v1` contract, auth boundary, idempotency & error envelopes (`FR-001`–`FR-016`, post-v1 MCP reuse `PD-010`): `docs/ARCHITECTURE/API_CONTRACT_V1.md`
+> - Data classification, registration-abuse thresholds, threat register, DPDP note & cost controls (`FR-012`–`FR-016`, `AT-008`, `AT-009`, `AT-013`, `AT-014`): `docs/SECURITY/IDENTITY_AND_DATA_THREAT_MODEL.md`
 
 ## 4. Quality gates
 ### Gate A — Product
