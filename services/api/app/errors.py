@@ -112,14 +112,40 @@ def register_error_handlers(app: FastAPI) -> None:
         exc: RequestValidationError,
     ) -> JSONResponse:
         request_id = _resolve_request_id(request)
-        safe_details = [
-            {
-                "loc": [str(part) for part in err.get("loc", ())],
-                "type": str(err.get("type", "invalid")),
-                "msg": str(err.get("msg", "Invalid value")),
-            }
-            for err in exc.errors()
-        ]
+        tampered_fields: list[str] = []
+        safe_details: list[dict[str, Any]] = []
+        for err in exc.errors():
+            loc = [str(part) for part in err.get("loc", ())]
+            err_type = str(err.get("type", "invalid"))
+            if err_type == "extra_forbidden" and loc and loc[-1] in {"learner_id", "owner_id"}:
+                tampered_fields.append(loc[-1])
+            safe_details.append(
+                {
+                    "loc": loc,
+                    "type": err_type,
+                    "msg": str(err.get("msg", "Invalid value")),
+                }
+            )
+
+        if tampered_fields:
+            factory = getattr(request.app.state, "session_factory", None)
+            if factory is not None:
+                from .audit import record_audit_event
+
+                with factory() as audit_session:
+                    record_audit_event(
+                        audit_session,
+                        actor_learner_id=getattr(request.state, "authenticated_learner_id", None),
+                        actor_type="learner" if getattr(request.state, "authenticated_learner_id", None) else "system",
+                        action="security.ownership_field_rejected",
+                        resource_type="api",
+                        resource_id=request.url.path[:128],
+                        outcome="validation_error",
+                        correlation_id=request_id,
+                        metadata={"fields": sorted(set(tampered_fields)), "http_method": request.method},
+                    )
+                    audit_session.commit()
+
         return error_response(
             status_code=422,
             code="validation_error",
