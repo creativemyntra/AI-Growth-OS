@@ -1,8 +1,15 @@
 # Phase 0 Engineering Handoff
 
-Status: **approved for planning; implementation remains gated by slice acceptance criteria**  
+> **Current status note (2027-01-02):** This document records the original Phase 0 starter-archive handoff (`ai-growth-os-codex-starter.zip`) for historical context. Since then:
+> - **Governed dispatcher foundation (Epic `#16`, closed)** is merged to `main` under `tools/dispatcher/` and `tests/dispatcher/` with CI checks in `.github/workflows/ci.yml` (`74/74` tests passing on `main`).
+> - **Approved product decisions (`PD-001`–`PD-006`)** supersede single-learner / 10-hour-week starter assumptions: first release is multi-learner self-service accounts with email verification and private workspaces (no org/team tenancy) for PMs/programme managers using the customer-support copilot case. Canonical requirements are `FR-001`–`FR-017` in `docs/PRODUCT/REQUIREMENTS_BASELINE.md` v0.2.
+> - **Approved platform direction (`ADR-0007`):** Codespaces + local PostgreSQL (synthetic data only) for dev/preview; Google Cloud Run + Cloud SQL for PostgreSQL as the durable production candidate. **No cloud resources or billing are authorized yet.**
+> - **ADR numbering gap:** `docs/ADRs/0006-*.md` is absent on disk (files jump from `0005` to `0007`). Do not fabricate a retrospective ADR-0006 without an explicit Product Owner/Architecture decision.
+> - **Active Track B backlog:** `#37` (epic), `#38` (this reconciliation), `#39` (`EP-01` remaining PO decisions), `#40` (`EP-02` Phase 0 foundation contract). Deferred dispatcher environment checks are tracked in `#36`.
+
+Status: **historical starter snapshot; use `AGENTS.md`, `WORKFLOW.md`, `docs/PRODUCT/REQUIREMENTS_BASELINE.md`, and `docs/ADRs/0007-persistent-platform-and-hosting.md` for current state**  
 Baseline: `ai-growth-os-codex-starter.zip`  
-Scope: inspection and environment preparation only; no application features implemented.
+Scope: inspection and environment preparation only; no application features implemented yet (`apps/` and `services/` do not exist).
 
 ## Repository structure
 

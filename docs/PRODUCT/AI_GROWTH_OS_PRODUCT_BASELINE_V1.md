@@ -1,10 +1,19 @@
 # AI Growth OS — Product Baseline v1.0
 
-**Status:** Proposed baseline for product-owner review  
+> **Status: Superseded / historical planning baseline (reconciled 2027-01-02).**  
+> This document contains starter-era assumptions that conflict with Product Owner-approved decisions in `docs/PRODUCT/PRODUCT_DECISIONS.md` (`PD-001`–`PD-006`) and `docs/PRODUCT/REQUIREMENTS_BASELINE.md` v0.2:
+> - **Users/accounts:** Approved `PD-005` / `PD-006` require **multi-learner self-service accounts** with email verification and private workspaces (not single individual learner in v1).
+> - **First journey:** Approved `PD-001`–`PD-004` center on **PMs/programme managers** and the **customer-support copilot** 6-stage case (not the fixed 10-hour/week `Asia/Kolkata` schedule below).
+> - **MCP / ChatGPT:** Inclusion in v1 (`FR-017` in `REQUIREMENTS_BASELINE.md`) remains an open decision in `#39` (`EP-01`), not a settled v1 commitment.
+> - **Requirement ID collision:** The `FR-001`–`FR-020` IDs in section 7 below **collide with and differ from** the canonical `FR-001`–`FR-017` IDs in `docs/PRODUCT/REQUIREMENTS_BASELINE.md`. Do **not** cite `FR-*` IDs from this file in new issues or PRs; use `docs/PRODUCT/REQUIREMENTS_BASELINE.md` as the source of truth.
+>
+> Preserved for historical reference only.
+
+**Original metadata:** Proposed baseline for product-owner review  
 **Product:** AI Growth OS — Personal AI Learning & Capability Platform  
-**Primary user:** One individual learner in v1; multi-user expansion is a future option.  
+**Primary user (superseded):** One individual learner in v1; multi-user expansion is a future option.  
 **Timezone:** Asia/Kolkata (configurable)  
-**Weekly learning commitment:** 10 hours
+**Weekly learning commitment (superseded):** 10 hours
 
 ## 1. Product vision
 Help a learner convert long-term goals into structured learning, deliberate practice, demonstrable capability and measurable outcomes. The product combines a premium web workspace with an AI learning coach accessible from ChatGPT through an authenticated MCP integration.
