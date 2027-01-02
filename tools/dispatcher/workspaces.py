@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import hmac
 import json
@@ -296,24 +297,6 @@ def resolve_contained_workspace(allowed_root: Path, candidate: str | Path) -> Pa
 
 def _write_json_atomic(path: Path, payload: dict[str, object], *, exclusive: bool = False) -> None:
     encoded = json.dumps(payload, indent=2, sort_keys=True).encode("utf-8")
-    if exclusive:
-        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | _O_NOFOLLOW
-        try:
-            fd = os.open(path, flags, 0o600)
-        except FileExistsError:
-            raise WorkspaceCollisionError("workspace metadata already exists") from None
-        except OSError as exc:
-            raise WorkspaceBoundaryError(f"refused unsafe metadata write: {type(exc).__name__}") from None
-        try:
-            with os.fdopen(fd, "wb") as handle:
-                handle.write(encoded)
-                handle.flush()
-                os.fsync(handle.fileno())
-        except Exception:
-            path.unlink(missing_ok=True)
-            raise
-        return
-
     fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.tmp.")
     tmp_path = Path(tmp_name)
     try:
@@ -323,6 +306,34 @@ def _write_json_atomic(path: Path, payload: dict[str, object], *, exclusive: boo
             handle.write(encoded)
             handle.flush()
             os.fsync(handle.fileno())
+        if exclusive:
+            try:
+                os.link(tmp_path, path)
+            except FileExistsError:
+                raise WorkspaceCollisionError("workspace metadata already exists") from None
+            except OSError as exc:
+                if exc.errno not in {errno.ENOSYS, errno.EOPNOTSUPP, errno.EXDEV}:
+                    raise WorkspaceBoundaryError(f"refused unsafe metadata write: {type(exc).__name__}") from None
+                # Fallback when filesystem does not support hard links.
+                flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | _O_NOFOLLOW
+                try:
+                    fallback_fd = os.open(path, flags, 0o600)
+                except FileExistsError:
+                    raise WorkspaceCollisionError("workspace metadata already exists") from None
+                except OSError as inner_exc:
+                    raise WorkspaceBoundaryError(
+                        f"refused unsafe metadata write: {type(inner_exc).__name__}"
+                    ) from None
+                try:
+                    with os.fdopen(fallback_fd, "wb") as handle:
+                        handle.write(encoded)
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                except Exception:
+                    path.unlink(missing_ok=True)
+                    raise
+            tmp_path.unlink(missing_ok=True)
+            return
         if is_symlink_or_reparse_point(path):
             raise WorkspaceBoundaryError("workspace metadata target must not be a symlink or reparse point")
         os.replace(tmp_path, path)
@@ -544,11 +555,6 @@ class WorkspaceManager:
         # Pre-check metadata symlink safety before creating any directory on disk.
         self._metadata_dir()
         meta_path = self._metadata_path(issue_number)
-        pre_existing = self.load_record(issue_number)
-        if pre_existing is not None and pre_existing.state != "cleaned":
-            raise WorkspaceCollisionError(
-                f"issue #{issue_number} already has workspace record in state {pre_existing.state}"
-            )
 
         with self._transaction_lock():
             worktree_path = resolve_contained_workspace(self.allowed_root, target_name)
