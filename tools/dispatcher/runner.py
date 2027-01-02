@@ -1,10 +1,9 @@
-"""Bounded Codex child runner operating inside an owned issue workspace."""
+"""Bounded coding-agent child runner operating inside an owned issue workspace."""
 
 from __future__ import annotations
 
 import math
 import os
-import re
 import secrets
 import shutil
 import signal
@@ -16,6 +15,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Mapping, Protocol
 
+from .adapters import (
+    REQUIRED_SANDBOX_MODE,
+    AgentAdapter,
+    RunnerPolicyError,
+    get_agent_adapter,
+    validate_executable_path,
+)
 from .process_env import (
     IsolatedChildEnv,
     extract_sensitive_env_values,
@@ -27,30 +33,39 @@ from .process_env import (
 from .workspaces import WorkspaceManager, WorkspaceRecord, validate_issue_number
 
 
-REQUIRED_SANDBOX_MODE = "workspace-write"
 MAX_TIMEOUT_SECONDS = 7200.0
 MAX_OUTPUT_BYTES_LIMIT = 1_048_576
 MAX_PROMPT_BYTES = 262_144
-_ALLOWED_STANDALONE_FLAGS = frozenset({"--json", "--quiet"})
-_ALLOWED_VALUE_FLAGS = {
-    "--model": re.compile(r"^[A-Za-z0-9][A-Za-z0-9._\-/:]{0,63}$"),
-    "--color": re.compile(r"^(?:always|never|auto)$"),
-}
 
-
-class RunnerPolicyError(ValueError):
-    """Raised when a requested launch configuration violates runner policy."""
+__all__ = [
+    "CodexRunner",
+    "LaunchConfig",
+    "MAX_OUTPUT_BYTES_LIMIT",
+    "MAX_PROMPT_BYTES",
+    "MAX_TIMEOUT_SECONDS",
+    "ProcessAdapter",
+    "ProcessOutcome",
+    "REQUIRED_SANDBOX_MODE",
+    "RunResult",
+    "RunnerPolicyError",
+    "SubprocessAdapter",
+    "TaskPacketInput",
+    "build_command",
+    "build_prompt",
+    "validate_launch_config",
+]
 
 
 @dataclass(frozen=True)
 class LaunchConfig:
     """Strictly bounded launch configuration for a coding-agent child run."""
 
-    executable: str = "codex"
+    executable: str | None = None
     sandbox_mode: str = REQUIRED_SANDBOX_MODE
     timeout_seconds: float = 900.0
     max_output_bytes: int = 16_384
     extra_args: tuple[str, ...] = ()
+    agent_name: str = "codex"
 
 
 @dataclass(frozen=True)
@@ -108,42 +123,30 @@ class RunResult:
     log_record: dict[str, object]
 
 
-def _validate_extra_args(extra_args: tuple[str, ...]) -> None:
-    """Strict allowlist validation: rejects all unknown flags, attached short flags, and positionals."""
-    index = 0
-    while index < len(extra_args):
-        arg = extra_args[index]
-        if not isinstance(arg, str) or not arg or "\x00" in arg or "\n" in arg or "\r" in arg:
-            raise RunnerPolicyError("extra_args entries must be non-empty single-line strings")
-        if arg in _ALLOWED_STANDALONE_FLAGS:
-            index += 1
-            continue
-        if "=" in arg:
-            flag, value = arg.split("=", 1)
-            pattern = _ALLOWED_VALUE_FLAGS.get(flag)
-            if pattern is None or not pattern.fullmatch(value):
-                raise RunnerPolicyError(f"disallowed launch flag or value: {arg}")
-            index += 1
-            continue
-        pattern = _ALLOWED_VALUE_FLAGS.get(arg)
-        if pattern is not None:
-            if index + 1 >= len(extra_args):
-                raise RunnerPolicyError(f"missing value for allowed flag: {arg}")
-            value = extra_args[index + 1]
-            if not isinstance(value, str) or not pattern.fullmatch(value):
-                raise RunnerPolicyError(f"disallowed value for flag {arg}: {value!r}")
-            index += 2
-            continue
-        raise RunnerPolicyError(f"disallowed launch argument: {arg}")
+def _resolve_adapter_and_executable(
+    config: LaunchConfig,
+    *,
+    agent_adapter: AgentAdapter | None = None,
+) -> tuple[AgentAdapter, str]:
+    if agent_adapter is not None:
+        if config.agent_name != agent_adapter.name:
+            raise RunnerPolicyError(
+                f"config.agent_name ({config.agent_name!r}) does not match adapter ({agent_adapter.name!r})"
+            )
+        adapter = agent_adapter
+    else:
+        adapter = get_agent_adapter(config.agent_name)
+    executable = config.executable if config.executable is not None else adapter.default_executable
+    return adapter, executable
 
 
-def validate_launch_config(config: LaunchConfig, *, workspace_path: Path | None = None) -> None:
-    if (
-        not isinstance(config.executable, str)
-        or not config.executable
-        or any(ch in config.executable for ch in ("\x00", "\n", "\r"))
-    ):
-        raise RunnerPolicyError("executable must be a non-empty single-line string")
+def validate_launch_config(
+    config: LaunchConfig,
+    *,
+    workspace_path: Path | None = None,
+    agent_adapter: AgentAdapter | None = None,
+) -> None:
+    adapter, executable = _resolve_adapter_and_executable(config, agent_adapter=agent_adapter)
     if config.sandbox_mode != REQUIRED_SANDBOX_MODE:
         raise RunnerPolicyError(f"sandbox_mode must be {REQUIRED_SANDBOX_MODE!r}")
     if (
@@ -159,21 +162,8 @@ def validate_launch_config(config: LaunchConfig, *, workspace_path: Path | None 
         or config.max_output_bytes > MAX_OUTPUT_BYTES_LIMIT
     ):
         raise RunnerPolicyError(f"max_output_bytes must be in [1, {MAX_OUTPUT_BYTES_LIMIT}]")
-    _validate_extra_args(config.extra_args)
-
-    exe_candidate = Path(config.executable)
-    has_sep = os.sep in config.executable or (bool(os.altsep) and os.altsep in config.executable)
-    if has_sep and not exe_candidate.is_absolute():
-        raise RunnerPolicyError("relative executable paths containing separators are not allowed")
-    if workspace_path is not None and exe_candidate.is_absolute():
-        resolved_exe = os.path.normcase(os.path.realpath(exe_candidate))
-        resolved_ws = os.path.normcase(os.path.realpath(workspace_path))
-        try:
-            common = os.path.commonpath([resolved_ws, resolved_exe])
-        except ValueError:
-            common = ""
-        if common == resolved_ws:
-            raise RunnerPolicyError("executable must not reside inside the task workspace")
+    adapter.validate_extra_args(config.extra_args)
+    validate_executable_path(executable, workspace_path=workspace_path)
 
 
 def _verify_executable_outside_workspace(executable: str, env: Mapping[str, str], workspace_path: Path) -> None:
@@ -193,19 +183,16 @@ def _verify_executable_outside_workspace(executable: str, env: Mapping[str, str]
         raise RunnerPolicyError("resolved executable must not reside inside the task workspace")
 
 
-def build_command(config: LaunchConfig, workspace_path: Path) -> list[str]:
-    """Build an argv list pinned to workspace-write mode and the owned workspace path."""
-    validate_launch_config(config, workspace_path=workspace_path)
-    return [
-        config.executable,
-        "exec",
-        "--sandbox",
-        REQUIRED_SANDBOX_MODE,
-        "--cd",
-        str(workspace_path),
-        *config.extra_args,
-        "-",
-    ]
+def build_command(
+    config: LaunchConfig,
+    workspace_path: Path,
+    *,
+    agent_adapter: AgentAdapter | None = None,
+) -> list[str]:
+    """Build an argv list through the selected allowlisted adapter."""
+    validate_launch_config(config, workspace_path=workspace_path, agent_adapter=agent_adapter)
+    adapter, executable = _resolve_adapter_and_executable(config, agent_adapter=agent_adapter)
+    return adapter.build_command(executable, workspace_path, config.extra_args)
 
 
 def build_prompt(task: TaskPacketInput) -> str:
@@ -216,7 +203,7 @@ def build_prompt(task: TaskPacketInput) -> str:
             raise RunnerPolicyError(f"task {field_name} must be a string without null bytes")
     safe_title = " ".join(task.title.splitlines()).strip()
     instructions = task.repo_instructions.strip() or (
-        "Follow AGENTS.md, CODEX.md, and WORKFLOW.md in the repository root."
+        "Follow AGENTS.md, CODEX.md, CLAUDE.md, and WORKFLOW.md in the repository root."
     )
     nonce = secrets.token_hex(8)
     prompt = (
@@ -322,6 +309,13 @@ class SubprocessAdapter:
 
         try:
             process = subprocess.Popen(command, **popen_kwargs)  # type: ignore[arg-type]
+        except FileNotFoundError:
+            return ProcessOutcome(
+                exit_code=None,
+                stdout="",
+                stderr="",
+                error=f"unavailable: executable not found ({Path(command[0]).name})",
+            )
         except OSError as exc:
             return ProcessOutcome(
                 exit_code=None,
@@ -396,7 +390,7 @@ class SubprocessAdapter:
 
 
 class CodexRunner:
-    """Launch a single bounded task inside an owned workspace with scrubbed environment."""
+    """Launch a single bounded task inside an owned workspace using an allowlisted agent adapter."""
 
     def __init__(
         self,
@@ -404,10 +398,12 @@ class CodexRunner:
         *,
         adapter: ProcessAdapter | None = None,
         parent_env: Mapping[str, str] | None = None,
+        agent_adapter: AgentAdapter | None = None,
     ) -> None:
         self.workspace_manager = workspace_manager
         self.adapter = adapter or SubprocessAdapter()
         self.parent_env = parent_env
+        self.agent_adapter = agent_adapter
 
     def run_task(
         self,
@@ -425,13 +421,20 @@ class CodexRunner:
         if workspace.issue_number != issue_number:
             raise RunnerPolicyError("workspace record does not match task issue number")
 
+        # Resolve allowlisted agent adapter BEFORE touching workspace state or spawning anything.
+        selected_adapter, resolved_executable = _resolve_adapter_and_executable(
+            config, agent_adapter=self.agent_adapter
+        )
+
         # Verify ownership, active state, containment, and safe repo-local git config BEFORE launch.
         verified = self.workspace_manager.verify_owned_active_workspace(issue_number, workspace.claim_token)
         self.workspace_manager.assert_safe_repo_git_config()
         workspace_path = Path(verified.worktree_path)
 
-        validate_launch_config(config, workspace_path=workspace_path)
-        command = build_command(config, workspace_path)
+        validate_launch_config(config, workspace_path=workspace_path, agent_adapter=self.agent_adapter)
+        command = build_command(config, workspace_path, agent_adapter=self.agent_adapter)
+        if not command or command[0] != resolved_executable:
+            raise RunnerPolicyError("adapter returned an empty or unexpected executable argv")
         prompt = build_prompt(task)
         source_parent_env = os.environ if self.parent_env is None else self.parent_env
         secrets_to_redact = (
@@ -448,7 +451,7 @@ class CodexRunner:
             path_override=path_override,
             exclude_path_dir=workspace_path,
         ) as child_env:
-            _verify_executable_outside_workspace(config.executable, child_env.env, workspace_path)
+            _verify_executable_outside_workspace(resolved_executable, child_env.env, workspace_path)
             outcome = self._execute_adapter(command, workspace_path, child_env, prompt, config.timeout_seconds)
         duration = round(time.monotonic() - start, 4)
 
@@ -494,6 +497,7 @@ class CodexRunner:
         latest_record = self.workspace_manager.load_record(issue_number)
         resumable_state: dict[str, object] = {
             "issue_number": issue_number,
+            "agent": selected_adapter.name,
             "branch": verified.branch,
             "workspace_state": latest_record.state if latest_record else "unknown",
             "workspace_cleaned": workspace_cleaned,
@@ -503,10 +507,12 @@ class CodexRunner:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "correlation_id": correlation_id,
             "actor": "dispatcher",
+            "agent": selected_adapter.name,
             "issue_number": issue_number,
             "branch": verified.branch,
-            "executable": Path(config.executable).name,
+            "executable": Path(resolved_executable).name,
             "sandbox_mode": config.sandbox_mode,
+            "cli_sandbox_enforced": selected_adapter.cli_sandbox_enforced,
             "status": status,
             "exit_code": outcome.exit_code,
             "duration_seconds": duration,
