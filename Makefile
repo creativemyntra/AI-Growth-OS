@@ -7,6 +7,9 @@ verify-foundation:
 	bash scripts/verify-foundation.sh
 
 test:
+	@if [ -d tests/dispatcher ]; then \
+		python3 -m unittest discover -s tests/dispatcher -v; \
+	fi
 	@if [ -f services/api/requirements-dev.txt ] || [ -f apps/web/package.json ]; then \
 		echo "Application test commands must be defined with the first implementation slice."; \
 	else \
