@@ -10,8 +10,9 @@ test:
 	@if [ -d tests/dispatcher ]; then \
 		python3 -m unittest discover -s tests/dispatcher -v; \
 	fi
-	@if [ -f services/api/requirements-dev.txt ] || [ -f apps/web/package.json ]; then \
-		echo "Application test commands must be defined with the first implementation slice."; \
-	else \
-		echo "No application test suite exists yet; foundation checks are available via make verify-foundation."; \
+	@if [ -d services/api/tests ]; then \
+		python3 -m pytest services/api/tests -v; \
+	fi
+	@if [ -f apps/web/package.json ]; then \
+		echo "Web application test command will be added with apps/web scaffolding."; \
 	fi

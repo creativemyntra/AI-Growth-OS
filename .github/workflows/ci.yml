@@ -24,3 +24,9 @@ jobs:
         run: python3 -m compileall -q tools/dispatcher tests/dispatcher
       - name: Run dispatcher unit tests
         run: python3 -m unittest discover -s tests/dispatcher -v
+      - name: Install services/api test dependencies
+        run: python3 -m pip install -r services/api/requirements-dev.txt
+      - name: Compile-check services/api
+        run: python3 -m compileall -q services/api
+      - name: Run services/api tests
+        run: python3 -m pytest services/api/tests -v
