@@ -36,6 +36,9 @@ Priorities must be reviewed by the product owner after Phase 0 discovery.
 > - Domain schema, ownership keys, retention/deletion, migrations & synthetic seed policy (`FR-001`–`FR-016`): `docs/ARCHITECTURE/DOMAIN_MODEL_AND_MIGRATIONS.md`
 > - Versioned `/api/v1` contract, auth boundary, idempotency & error envelopes (`FR-001`–`FR-016`, post-v1 MCP reuse `PD-010`): `docs/ARCHITECTURE/API_CONTRACT_V1.md`
 > - Data classification, registration-abuse thresholds, threat register, DPDP note & cost controls (`FR-012`–`FR-016`, `AT-008`, `AT-009`, `AT-013`, `AT-014`): `docs/SECURITY/IDENTITY_AND_DATA_THREAT_MODEL.md`
+>
+> **Track C implementation link (2027-01-02, `#46`):**
+> - Goals & Milestones `/api/v1` vertical slice (`FR-001`, `FR-013`, `FR-014`, `AT-001`, `AT-008`, `AT-011`): `services/api/app/{deps,audit,idempotency}.py`, `services/api/app/{schemas,services,routers}/goals.py`, `services/api/tests/test_goals_api.py`.
 
 ## 4. Quality gates
 ### Gate A — Product

@@ -14,7 +14,7 @@
 2. **Mandatory checks on every private endpoint:**
    - Authenticated session/token present and not revoked (`401 Unauthorized` otherwise).
    - `email_verified_at IS NOT NULL` and `learners.status == 'active'` (`403 Forbidden` with `code: "email_verification_required"` otherwise).
-   - **Server-side ownership:** Domain services scope every read/write to `authenticated_learner.id`. Any client-supplied `learner_id` / `owner_id` field that does not match is rejected (`403 Forbidden`, logged as a security audit event) or omitted from input schemas entirely (`extra="forbid"`).
+   - **Server-side ownership:** Domain services scope every read/write to `authenticated_learner.id`. Client-supplied `learner_id` / `owner_id` fields are rejected consistently via `extra="forbid"` (`422 validation_error`) and logged as a redacted security audit event (`security.ownership_field_rejected`).
    - **Cross-account denial:** Requesting another learner's resource UUID returns `404 Not Found` (preventing resource-ID enumeration) and records a redacted security audit event.
 
 ## 2. Standard Request, Response & Error Envelopes
