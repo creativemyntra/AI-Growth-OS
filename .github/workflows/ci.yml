@@ -8,7 +8,19 @@ permissions:
 jobs:
   baseline:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Validate governed development foundation
         run: make verify-foundation
+      - name: Compile-check dispatcher and tests
+        run: python3 -m compileall -q tools/dispatcher tests/dispatcher
+      - name: Run dispatcher unit tests
+        run: python3 -m unittest discover -s tests/dispatcher -v
